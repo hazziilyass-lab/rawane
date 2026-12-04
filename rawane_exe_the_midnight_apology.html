@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111F" />
+  <title>RAWANE.exe — The Midnight Apology</title>
+
+  <!-- Typography: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — ABANDONED NEW YORK AT MIDNIGHT
+       ========================================================================== */
+    :root {
+      --bg-midnight: #07111F;
+      --bg-navy: #0B192B;
+      --bg-charcoal: #111318;
+      --burgundy-dark: #4A101B;
+      --crimson: #B51F32;
+      --neon-red: #F02B42;
+      --silver-muted: #A7B0BC;
+      --off-white: #E8E8E8;
+
+      --surface-panel: rgba(11, 25, 43, 0.78);
+      --surface-card: rgba(17, 19, 24, 0.82);
+      --surface-card-hover: rgba(24, 34, 52, 0.92);
+      --border-subtle: rgba(167, 176, 188, 0.16);
+      --border-red: rgba(240, 43, 66, 0.45);
+      --glow-red: rgba(240, 43, 66, 0.32);
+
+      --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    /* ==========================================================================
+       2. RESET & VIEWPORT (iPhone Safe Areas & Full Responsiveness)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-midnight);
+      color: var(--off-white);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    /* ==========================================================================
+       3. ABANDONED NYC NIGHT BACKDROP, WET ASPHALT SHIMMER & FILM GRAIN
+       ========================================================================== */
+    .nyc-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--bg-midnight);
+      background-image:
+        linear-gradient(180deg, rgba(7, 17, 31, 0.78) 0%, rgba(11, 25, 43, 0.74) 48%, rgba(7, 17, 31, 0.94) 100%),
+        radial-gradient(circle at 18% 22%, rgba(181, 31, 50, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 82% 78%, rgba(74, 16, 27, 0.35) 0%, transparent 52%),
+        url('https://images.unsplash.com/photo-1518391846015-55a9cc003b25?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      transition: filter 0.9s var(--ease-cinematic), opacity 0.9s var(--ease-cinematic);
+    }
+
+    /* Deepen backdrop on final apology screen */
+    body.apology-mode .nyc-backdrop {
+      filter: brightness(0.45) contrast(1.1);
+    }
+
+    /* Atmospheric Mist / Fog Drift */
+    .nyc-mist {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 30% 65%, rgba(11, 25, 43, 0.55) 0%, transparent 65%),
+        radial-gradient(ellipse at 75% 40%, rgba(181, 31, 50, 0.12) 0%, transparent 60%);
+      animation: mistDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes mistDrift {
+      0% { transform: translateX(-2%) scale(1); opacity: 0.75; }
+      100% { transform: translateX(2%) scale(1.04); opacity: 1; }
+    }
+
+    /* Wet Asphalt Neon Reflection at Bottom Edge */
+    .wet-asphalt-reflection {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 110px;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(0deg, rgba(7, 17, 31, 0.96) 0%, transparent 100%),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          rgba(240, 43, 66, 0.08) 40px,
+          transparent 90px,
+          rgba(167, 176, 188, 0.04) 140px
+        );
+      filter: blur(8px);
+      opacity: 0.85;
+      animation: asphaltShimmer 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes asphaltShimmer {
+      0% { opacity: 0.55; transform: scaleX(0.98); }
+      100% { opacity: 0.9; transform: scaleX(1.02); }
+    }
+
+    /* Subtle SVG Film Grain Overlay */
+    .film-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      animation: grainShift 0.8s steps(2) infinite;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-1%, 1%); }
+      100% { transform: translate(1%, -1%); }
+    }
+
+    /* ==========================================================================
+       4. TOP CINEMATIC TELEMETRY HEADER
+       ========================================================================== */
+    .hud-header {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 3;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--silver-muted);
+    }
+
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(17, 19, 24, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .neon-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neon-red);
+      box-shadow: 0 0 8px var(--neon-red), 0 0 14px var(--crimson);
+      animation: pulseBeacon 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    /* ==========================================================================
+       5. MAIN STAGE & CINEMATIC CONTAINER
+       ========================================================================== */
+    .stage {
+      width: 100%;
+      max-width: 580px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+      margin: 4px 0;
+    }
+
+    .frame-panel {
+      width: 100%;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px 30px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        0 26px 64px -16px rgba(3, 7, 14, 0.92),
+        0 0 36px -14px rgba(181, 31, 50, 0.25),
+        inset 0 1px 0 rgba(232, 232, 232, 0.06);
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    @media (min-width: 520px) {
+      .frame-panel {
+        padding: 36px 34px 38px;
+      }
+    }
+
+    /* Crime-drama noir frame accent for Question 02 */
+    .frame-panel.noir-drama {
+      border-color: rgba(240, 43, 66, 0.34);
+      box-shadow:
+        0 28px 72px -12px rgba(0, 0, 0, 0.95),
+        inset 0 0 60px rgba(7, 17, 31, 0.85);
+    }
+
+    /* Developer terminal frame accent for Question 08 */
+    .frame-panel.dev-mode {
+      border-color: rgba(240, 43, 66, 0.48);
+      background-image:
+        linear-gradient(rgba(167, 176, 188, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167, 176, 188, 0.04) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Minimal Top Progress Bar */
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(167, 176, 188, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--burgundy-dark), var(--crimson), var(--neon-red));
+      box-shadow: 0 0 12px var(--neon-red);
+      transition: width 0.55s var(--ease-cinematic);
+    }
+
+    /* Screen & Horizontal Question Transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+    }
+
+    .screen.active {
+      display: block;
+      animation: screenFadeIn 0.52s var(--ease-cinematic) forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .question-slide-out {
+      animation: slideOutLeft 0.28s var(--ease-cinematic) forwards;
+    }
+
+    .question-slide-in {
+      animation: slideInRight 0.42s var(--ease-cinematic) forwards;
+    }
+
+    @keyframes slideOutLeft {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-24px); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .shake {
+      animation: errorShake 0.36s ease;
+    }
+
+    /* ==========================================================================
+       6. INTRODUCTION SCREEN & TERMINAL BOOT SEQUENCE
+       ========================================================================== */
+    .boot-console {
+      background: rgba(7, 17, 31, 0.78);
+      border: 1px solid rgba(167, 176, 188, 0.16);
+      border-left: 2px solid var(--neon-red);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      color: var(--silver-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .boot-line {
+      opacity: 0;
+      transform: translateX(-6px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .boot-line.visible {
+      animation: bootReveal 0.45s var(--ease-cinematic) forwards;
+    }
+
+    .boot-line.highlight {
+      color: var(--off-white);
+      font-weight: 600;
+    }
+
+    .boot-line.highlight .prefix {
+      color: var(--neon-red);
+    }
+
+    @keyframes bootReveal {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--neon-red);
+      margin-bottom: 8px;
+    }
+
+    h1.hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 7vw, 2.85rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--off-white);
+      line-height: 1.1;
+      margin-bottom: 10px;
+      text-shadow: 0 0 28px rgba(240, 43, 66, 0.22);
+    }
+
+    .hero-subtitle {
+      font-size: 1.04rem;
+      color: var(--silver-muted);
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       7. QUIZ ELEMENTS, METADATA & SPECIALIZED VISUAL CARDS
+       ========================================================================== */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .q-step {
+      color: var(--neon-red);
+      background: rgba(74, 16, 27, 0.45);
+      border: 1px solid var(--border-red);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+    }
+
+    .q-tag {
+      color: var(--silver-muted);
+    }
+
+    h2.q-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 4.5vw, 1.56rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--off-white);
+      line-height: 1.3;
+      margin-bottom: 18px;
+    }
+
+    /* Optional Question Context Visual Banner (Sopranos Noir / Guitar / Cars / Dev) */
+    .q-visual-context {
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 17, 31, 0.72);
+    }
+
+    /* Q02 Noir Scene Banner */
+    .noir-scene-box {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background:
+        linear-gradient(90deg, rgba(17, 19, 24, 0.92), rgba(74, 16, 27, 0.35)),
+        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255, 255, 255, 0.02) 4px);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--silver-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Q03 Guitar Fretboard / Harmonic Resonance Strip */
+    .guitar-fret-strip {
+      padding: 14px 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(17, 19, 24, 0.9), rgba(11, 25, 43, 0.85));
+    }
+
+    .fret-string {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(167, 176, 188, 0.15), rgba(240, 43, 66, 0.65), rgba(167, 176, 188, 0.15));
+      position: relative;
+    }
+
+    .fret-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--silver-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Q07 Dream Garage Automotive Gallery */
+    .garage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      background: rgba(7, 17, 31, 0.85);
+    }
+
+    .car-photo-card {
+      position: relative;
+      height: 108px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0B192B;
+      border: 1px solid rgba(167, 176, 188, 0.15);
+    }
+
+    .car-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.75) contrast(1.12) saturate(0.9);
+      transition: transform 0.5s var(--ease-cinematic), filter 0.4s ease;
+    }
+
+    .car-photo-card:hover img {
+      transform: scale(1.05);
+      filter: brightness(0.9) contrast(1.15);
+    }
+
+    .car-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 18px 8px 6px;
+      background: linear-gradient(0deg, rgba(7, 17, 31, 0.94) 0%, transparent 100%);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--off-white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .car-caption span.dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--neon-red);
+    }
+
+    /* Q08 Developer Telemetry Strip */
+    .dev-telemetry {
+      padding: 11px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--silver-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(7, 17, 31, 0.9);
+    }
+
+    /* ==========================================================================
+       8. ANSWER OPTIONS & ILLUSTRATED HAIRSTYLE CARDS (Q05)
+       ========================================================================== */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+
+    .hair-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 460px) {
+      .hair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--off-white);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.25s var(--ease-cinematic);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-card-hover);
+      border-color: rgba(240, 43, 66, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn.wrong {
+      border-color: rgba(240, 43, 66, 0.5);
+      background: rgba(74, 16, 27, 0.32);
+      color: var(--silver-muted);
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(135deg, rgba(181, 31, 50, 0.34), rgba(11, 25, 43, 0.92));
+      border-color: var(--neon-red);
+      color: var(--off-white);
+      font-weight: 600;
+      box-shadow: 0 0 22px -4px var(--glow-red);
+    }
+
+    /* Hairstyle Card Modifier */
+    .option-btn.hair-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 10px;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .option-btn.hair-card {
+        flex-direction: row;
+        text-align: left;
+        padding: 12px 14px;
+      }
+    }
+
+    .hair-illustration {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #07111F;
+      border: 1px solid rgba(167, 176, 188, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--silver-muted);
+      transition: all 0.2s ease;
+    }
+
+    .option-btn.correct .opt-key {
+      background: var(--neon-red);
+      border-color: var(--neon-red);
+      color: #FFFFFF;
+      box-shadow: 0 0 10px var(--neon-red);
+    }
+
+    .option-btn.wrong .opt-key {
+      border-color: rgba(240, 43, 66, 0.6);
+      color: var(--neon-red);
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      display: none;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .feedback-box.visible {
+      display: block;
+      animation: screenFadeIn 0.3s var(--ease-cinematic) forwards;
+    }
+
+    .feedback-box.retry {
+      background: rgba(74, 16, 27, 0.36);
+      border: 1px solid rgba(240, 43, 66, 0.38);
+      color: #F4B8C0;
+    }
+
+    .feedback-box.success {
+      background: linear-gradient(135deg, rgba(181, 31, 50, 0.24), rgba(11, 25, 43, 0.85));
+      border: 1px solid var(--border-red);
+      color: var(--off-white);
+      box-shadow: 0 8px 24px -10px var(--glow-red);
+    }
+
+    /* ==========================================================================
+       9. PRIMARY ACTION BUTTONS
+       ========================================================================== */
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid rgba(240, 43, 66, 0.55);
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--crimson) 0%, var(--neon-red) 100%);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px -6px rgba(240, 43, 66, 0.5);
+      transition: all 0.25s var(--ease-cinematic);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -4px rgba(240, 43, 66, 0.65);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       10. TERMINAL PYTHON CHALLENGE
+       ========================================================================== */
+    .terminal-editor {
+      background: #090D14;
+      border: 1px solid rgba(167, 176, 188, 0.2);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.88);
+    }
+
+    .terminal-bar {
+      padding: 9px 14px;
+      background: rgba(17, 19, 24, 0.95);
+      border-bottom: 1px solid rgba(167, 176, 188, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--silver-muted);
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .term-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(167, 176, 188, 0.28);
+    }
+
+    .term-dots span:first-child {
+      background: var(--neon-red);
+    }
+
+    .terminal-code {
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--off-white);
+      overflow-x: auto;
+    }
+
+    .tok-kw { color: var(--neon-red); font-weight: 500; }
+    .tok-fn { color: #79B8FF; }
+    .tok-num { color: #FFAB70; }
+    .tok-str { color: #85E89D; }
+
+    .terminal-stdout {
+      display: none;
+      padding: 12px 18px;
+      background: rgba(74, 16, 27, 0.26);
+      border-top: 1px solid rgba(240, 43, 66, 0.28);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #F6C3CA;
+      line-height: 1.6;
+    }
+
+    .terminal-stdout.visible {
+      display: block;
+      animation: screenFadeIn 0.35s ease forwards;
+    }
+
+    /* ==========================================================================
+       11. FINAL APOLOGY SCREEN — SHORT, INDIRECT & SINCERE
+       ========================================================================== */
+    .apology-glow-orb {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      background: radial-gradient(circle, rgba(240, 43, 66, 0.26) 0%, rgba(74, 16, 27, 0.06) 72%);
+      border: 1px solid rgba(240, 43, 66, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(240, 43, 66, 0.38);
+      animation: gentlePulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(0.96); box-shadow: 0 0 26px rgba(240, 43, 66, 0.28); }
+      50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(240, 43, 66, 0.48); }
+    }
+
+    .apology-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.48rem, 4.8vw, 1.85rem);
+      font-weight: 700;
+      text-align: center;
+      color: var(--off-white);
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .apology-card {
+      background: rgba(7, 17, 31, 0.76);
+      border: 1px solid rgba(167, 176, 188, 0.16);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      font-size: 0.99rem;
+      line-height: 1.72;
+      color: var(--off-white);
+    }
+
+    @media (min-width: 520px) {
+      .apology-card {
+        padding: 26px 26px;
+      }
+    }
+
+    .apology-card p {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .screen.active .apology-card p:nth-child(1) {
+      animation: revealLine 0.8s var(--ease-cinematic) 0.25s forwards;
+    }
+    .screen.active .apology-card p:nth-child(2) {
+      animation: revealLine 0.8s var(--ease-cinematic) 0.75s forwards;
+    }
+    .screen.active .apology-card p:nth-child(3) {
+      animation: revealLine 0.8s var(--ease-cinematic) 1.25s forwards;
+    }
+
+    @keyframes revealLine {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .apology-signoff {
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .screen.active .apology-signoff {
+      animation: revealLine 0.8s var(--ease-cinematic) 1.7s forwards;
+    }
+
+    .sig-name {
+      font-size: 0.95rem;
+      color: var(--neon-red);
+      font-weight: 600;
+    }
+
+    .end-transmission {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--silver-muted);
+    }
+
+    /* ==========================================================================
+       12. FOOTER
+       ========================================================================== */
+    footer {
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      z-index: 3;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(167, 176, 188, 0.55);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Abandoned NYC Midnight Visual Layers -->
+  <div class="nyc-backdrop" aria-hidden="true"></div>
+  <div class="nyc-mist" aria-hidden="true"></div>
+  <div class="wet-asphalt-reflection" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Top Cinematic HUD -->
+  <header class="hud-header">
+    <div class="hud-badge">
+      <span class="neon-dot"></span>
+      <span id="hudLocation">NYC // 00:42 AM // MIDNIGHT</span>
+    </div>
+    <div class="hud-badge">
+      <span id="hudStatus">RAWANE.EXE</span>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <section class="frame-panel" id="mainPanel" aria-live="polite">
+      <!-- Minimal Top Progress Bar -->
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- ====================================================================
+           1. INTRODUCTION SCREEN
+           ==================================================================== -->
+      <div class="screen active" id="screen-intro">
+        <div class="boot-console" aria-label="System initialization sequence">
+          <div class="boot-line" id="boot1"><span class="prefix">&gt;</span> INITIALIZING EXPERIENCE…</div>
+          <div class="boot-line" id="boot2"><span class="prefix">&gt;</span> LOADING PERSONAL DETAILS…</div>
+          <div class="boot-line highlight" id="boot3"><span class="prefix">&gt;</span> WELCOME, RAWANE.</div>
+        </div>
+
+        <div class="hero-kicker">SECTOR 04 // NIGHT TRANSMISSION</div>
+        <h1 class="hero-title">RAWANE.exe</h1>
+        <p class="hero-subtitle">A little journey through your world.</p>
+
+        <button type="button" class="btn-primary" id="btnEnterNight">
+          <span>Enter the night</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <!-- ====================================================================
+           2. EIGHT-QUESTION INTERACTIVE QUIZ
+           ==================================================================== -->
+      <div class="screen" id="screen-quiz">
+        <div id="questionStage">
+          <div class="quiz-topbar">
+            <span class="q-step" id="qCounter">01 / 08</span>
+            <span class="q-tag" id="qMetaTag">ARCHIVE // 01</span>
+          </div>
+
+          <h2 class="q-heading" id="qPrompt">When does your story begin?</h2>
+
+          <!-- Dynamic Visual Attachment (Noir / Guitar / Garage / Dev) -->
+          <div id="qVisualSlot"></div>
+
+          <!-- Dynamic Options Container -->
+          <div id="qOptionsSlot"></div>
+
+          <!-- Feedback Box -->
+          <div class="feedback-box" id="qFeedback"></div>
+
+          <!-- Next Button -->
+          <button type="button" class="btn-primary hidden" id="btnNext">
+            <span>Continue</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           3. PROGRAMMING CHALLENGE
+           ==================================================================== -->
+      <div class="screen" id="screen-challenge">
+        <div class="quiz-topbar">
+          <span class="q-step">FINAL CHECK // PY</span>
+          <span class="q-tag">RUNTIME.PY</span>
+        </div>
+
+        <h2 class="q-heading" style="margin-bottom: 6px;">One last challenge.</h2>
+        <p class="hero-subtitle" style="margin-bottom: 16px; font-size: 0.96rem;">Let’s see if you can decode this.</p>
+
+        <div class="terminal-editor">
+          <div class="terminal-bar">
+            <div class="term-dots"><span></span><span></span><span></span></div>
+            <span>python3 — midnight_check.py</span>
+          </div>
+          <div class="terminal-code">
+<pre><code><span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">3</span>):
+    <span class="tok-fn">print</span>(<span class="tok-str">"Sorry ❤️"</span>)</code></pre>
+          </div>
+          <div class="terminal-stdout" id="termStdout">
+            <div>&gt;&gt;&gt; stdout:</div>
+            <div>Sorry ❤️</div>
+            <div>Sorry ❤️</div>
+            <div>Sorry ❤️</div>
+          </div>
+        </div>
+
+        <h2 class="q-heading" style="font-size: 1.12rem; margin-bottom: 12px;">What will this code print?</h2>
+
+        <div class="options-list" id="challengeOptions">
+          <button type="button" class="option-btn" data-ans="hello">
+            <span style="font-family: var(--font-mono); font-size: 0.9rem;">Hello World.</span>
+            <span class="opt-key">A</span>
+          </button>
+
+          <button type="button" class="option-btn" data-ans="sorry3">
+            <span style="font-family: var(--font-mono); font-size: 0.9rem;">Sorry ❤️ (three times)</span>
+            <span class="opt-key">B</span>
+          </button>
+
+          <button type="button" class="option-btn" data-ans="404">
+            <span style="font-family: var(--font-mono); font-size: 0.9rem;">Error 404.</span>
+            <span class="opt-key">C</span>
+          </button>
+        </div>
+
+        <div class="feedback-box" id="challengeFeedback"></div>
+      </div>
+
+      <!-- ====================================================================
+           4. FINAL APOLOGY SCREEN
+           ==================================================================== -->
+      <div class="screen" id="screen-apology">
+        <div class="apology-glow-orb" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#F02B42" style="filter: drop-shadow(0 0 10px rgba(240, 43, 66, 0.85));">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+
+        <h1 class="apology-title">A little note for you.</h1>
+
+        <div class="apology-card">
+          <p>Well, looks like even the best intentions can come with a little bug sometimes.</p>
+          <p>That post wasn’t meant the way it came across, but I realize it wasn’t the best joke either.</p>
+          <p>My bad, Rawane. I’ll be more thoughtful next time. ❤️</p>
+        </div>
+
+        <div class="apology-signoff">
+          <span class="sig-name">— Ilyas</span>
+          <span class="end-transmission">End of transmission.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    RAWANE.exe // A little journey through your world.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. TERMINAL BOOT SEQUENCE ON INTRO
+         ====================================================================== */
+      const bootLines = [
+        document.getElementById('boot1'),
+        document.getElementById('boot2'),
+        document.getElementById('boot3')
+      ];
+
+      bootLines.forEach((line, idx) => {
+        setTimeout(() => {
+          if (line) line.classList.add('visible');
+        }, 260 + idx * 460);
+      });
+
+      /* ======================================================================
+         2. EIGHT PERSONALIZED QUESTIONS DATA (CLEAN ARTIST CHOICE FOR Q06)
+         ====================================================================== */
+      const questions = [
+        {
+          step: '01 / 08',
+          tag: 'DATE_LOG // 01',
+          prompt: 'When does your story begin?',
+          options: [
+            { text: 'March 14', correct: false, hint: 'Not quite. Think a little further into April… try again.' },
+            { text: 'April 20', correct: true },
+            { text: 'September 8', correct: false, hint: 'Wrong chapter of the year. Give it another try.' }
+          ],
+          feedback: 'April 20. A date worth remembering.'
+        },
+        {
+          step: '02 / 08',
+          tag: 'NOIR_REEL // 02',
+          prompt: 'Which world would you rather spend another evening in?',
+          panelClass: 'noir-drama',
+          visualHTML: `
+            <div class="q-visual-context">
+              <div class="noir-scene-box">
+                <span>REEL // LATE NIGHT DRAMA</span>
+                <span style="color: var(--neon-red);">● REC 35MM</span>
+              </div>
+            </div>
+          `,
+          options: [
+            { text: 'Breaking Bad', correct: false, hint: 'Wrong coastline. Think New Jersey & New York… try again.' },
+            { text: 'The Sopranos', correct: true },
+            { text: 'Peaky Blinders', correct: false, hint: 'Right mood, wrong era. Try again.' }
+          ],
+          feedback: 'An excellent choice. The Sopranos.'
+        },
+        {
+          step: '03 / 08',
+          tag: 'ACOUSTIC_STRINGS // 03',
+          prompt: 'Which of these activities do you enjoy sometimes?',
+          visualHTML: `
+            <div class="q-visual-context">
+              <div class="guitar-fret-strip" aria-hidden="true">
+                <div class="fret-string"></div>
+                <div class="fret-string"></div>
+                <div class="fret-string"></div>
+                <div class="fret-string"></div>
+                <div class="fret-string"></div>
+                <div class="fret-string"></div>
+                <div class="fret-label">
+                  <span>E A D G B E</span>
+                  <span style="color: var(--neon-red);">RESONANCE</span>
+                </div>
+              </div>
+            </div>
+          `,
+          options: [
+            { text: 'Photography', correct: false, hint: 'Close vibe, though this one uses six strings. Try again.' },
+            { text: 'Playing the guitar', correct: true },
+            { text: 'Painting', correct: false, hint: 'Creative, yes—but think musical. Try again.' }
+          ],
+          feedback: 'Maybe one day, I’ll get to hear you play.'
+        },
+        {
+          step: '04 / 08',
+          tag: 'ATMOSPHERE // 04',
+          prompt: 'Which atmosphere feels most like you?',
+          options: [
+            { text: 'A crowded party with loud music.', correct: false, hint: 'Way too loud for midnight. Try again.' },
+            { text: 'A busy city full of noise and energy.', correct: false, hint: 'Too chaotic—look for the quieter corner.' },
+            { text: 'A peaceful, quiet atmosphere with soft music and time to yourself.', correct: true }
+          ],
+          feedback: 'Some peace, some music, and a little time for yourself.'
+        },
+        {
+          step: '05 / 08',
+          tag: 'STYLE_NODE // 05',
+          prompt: 'Which hairstyle has your preference?',
+          layout: 'hair',
+          options: [
+            {
+              text: 'Blonde balayage.',
+              correct: false,
+              hint: 'Not quite—missing that signature crimson contrast. Try again.',
+              svg: `<svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                <path d="M14 38C12 27 14 12 24 12C34 12 36 27 34 38" stroke="#2B313C" stroke-width="6" stroke-linecap="round"/>
+                <path d="M16 37C15 29 16 23 19 20M32 37C33 29 32 23 29 20" stroke="#D8B679" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              text: 'Red peekaboo hair',
+              correct: true,
+              svg: `<svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                <path d="M16 38C15 28 17 18 24 18C31 18 33 28 32 38" stroke="#F02B42" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M13 37C11 25 14 11 24 11C34 11 37 25 35 37" stroke="#151821" stroke-width="5.5" stroke-linecap="round"/>
+              </svg>`
+            },
+            {
+              text: 'Short black bob.',
+              correct: false,
+              hint: 'Sleek, but not the one. Give it another shot.',
+              svg: `<svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                <path d="M14 28C13 19 16 12 24 12C32 12 35 19 34 28" stroke="#151821" stroke-width="6.5" stroke-linecap="round"/>
+              </svg>`
+            }
+          ],
+          feedback: 'Red peekaboo. That actually suits the whole aesthetic.'
+        },
+        {
+          step: '06 / 08',
+          tag: 'MUSIC_TASTE // 06',
+          prompt: 'Which artist’s music would you choose?',
+          options: [
+            { text: 'Avril Lavigne', correct: true },
+            { text: 'Lana Del Rey', correct: false, hint: 'Great midnight mood, not the exact match here. Try again.' },
+            { text: 'Billie Eilish', correct: false, hint: 'Good dark vibe, wrong artist for this one. Try again.' }
+          ],
+          feedback: 'Some things are just timeless.'
+        },
+        {
+          step: '07 / 08',
+          tag: 'GARAGE_SPEC // 07',
+          prompt: 'Which cars belong in your dream garage?',
+          visualHTML: `
+            <div class="q-visual-context">
+              <div class="garage-grid">
+                <div class="car-photo-card">
+                  <img
+                    src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=700&q=80"
+                    alt="Dark Mercedes-AMG night coupe"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="car-caption">
+                    <span>AMG V8 BITURBO</span>
+                    <span class="dot"></span>
+                  </div>
+                </div>
+                <div class="car-photo-card">
+                  <img
+                    src="https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=700&q=80"
+                    alt="Dark Audi RS night performance"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="car-caption">
+                    <span>AUDI QUATTRO</span>
+                    <span class="dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `,
+          options: [
+            { text: 'BMW M4 and Porsche 911.', correct: false, hint: 'Strong contenders, not the exact duo. Try again.' },
+            { text: 'Mercedes-Benz C63 AMG and Audi', correct: true },
+            { text: 'Range Rover and Tesla.', correct: false, hint: 'Not enough midnight exhaust note. Try again.' }
+          ],
+          feedback: 'Now that’s some taste.'
+        },
+        {
+          step: '08 / 08',
+          tag: 'SYS.ARCH // TDIA_CORE',
+          prompt: 'Which field would you choose?',
+          panelClass: 'dev-mode',
+          visualHTML: `
+            <div class="q-visual-context">
+              <div class="dev-telemetry">
+                <span>NODE: INTELLIGENCE_&_SYSTEMS</span>
+                <span style="color: var(--neon-red);">[ONLINE]</span>
+              </div>
+            </div>
+          `,
+          options: [
+            { text: 'Medicine & Healthcare.', correct: false, hint: 'Not this path—think algorithms and code. Try again.' },
+            { text: 'Business & Finance.', correct: false, hint: 'Wrong terminal. Try again.' },
+            { text: 'IT / TDIA', correct: true }
+          ],
+          feedback: 'IT / TDIA. A future tech mind.'
+        }
+      ];
+
+      /* ======================================================================
+         3. STATE & SCREEN NAVIGATION
+         ====================================================================== */
+      const mainPanel = document.getElementById('mainPanel');
+      const progressFill = document.getElementById('progressFill');
+      const progressTrack = document.getElementById('progressTrack');
+      const hudStatus = document.getElementById('hudStatus');
+      const hudLocation = document.getElementById('hudLocation');
+
+      const screens = {
+        intro: document.getElementById('screen-intro'),
+        quiz: document.getElementById('screen-quiz'),
+        challenge: document.getElementById('screen-challenge'),
+        apology: document.getElementById('screen-apology')
+      };
+
+      const questionStage = document.getElementById('questionStage');
+      const qCounter = document.getElementById('qCounter');
+      const qMetaTag = document.getElementById('qMetaTag');
+      const qPrompt = document.getElementById('qPrompt');
+      const qVisualSlot = document.getElementById('qVisualSlot');
+      const qOptionsSlot = document.getElementById('qOptionsSlot');
+      const qFeedback = document.getElementById('qFeedback');
+      const btnNext = document.getElementById('btnNext');
+
+      let currentIdx = 0;
+      let currentSolved = false;
+
+      function updateProgress(percent) {
+        progressFill.style.width = percent + '%';
+        progressTrack.setAttribute('aria-valuenow', String(percent));
+      }
+
+      function showScreen(name) {
+        Object.keys(screens).forEach((key) => {
+          screens[key].classList.toggle('active', key === name);
+        });
+      }
+
+      function shakePanel() {
+        mainPanel.classList.remove('shake');
+        void mainPanel.offsetWidth;
+        mainPanel.classList.add('shake');
+      }
+
+      function renderQuestion(index, animateSlide = false) {
+        const q = questions[index];
+        currentSolved = false;
+
+        const applyContent = () => {
+          mainPanel.classList.remove('noir-drama', 'dev-mode');
+          if (q.panelClass) mainPanel.classList.add(q.panelClass);
+
+          const pct = Math.round(((index + 1) / 9) * 88);
+          updateProgress(pct);
+          hudStatus.textContent = `NODE ${q.step}`;
+
+          qCounter.textContent = q.step;
+          qMetaTag.textContent = q.tag;
+          qPrompt.textContent = q.prompt;
+          qVisualSlot.innerHTML = q.visualHTML || '';
+
+          qFeedback.className = 'feedback-box';
+          qFeedback.textContent = '';
+          btnNext.classList.add('hidden');
+          qOptionsSlot.innerHTML = '';
+
+          const container = document.createElement('div');
+          container.className = q.layout === 'hair' ? 'hair-grid' : 'options-list';
+          const keys = ['A', 'B', 'C'];
+
+          q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = q.layout === 'hair' ? 'option-btn hair-card' : 'option-btn';
+
+            if (q.layout === 'hair') {
+              btn.innerHTML = `
+                <div class="hair-illustration" aria-hidden="true">${opt.svg}</div>
+                <span style="font-size: 0.88rem; line-height: 1.35;">${opt.text}</span>
+              `;
+            } else {
+              btn.innerHTML = `
+                <span>${opt.text}</span>
+                <span class="opt-key">${keys[i]}</span>
+              `;
+            }
+
+            btn.addEventListener('click', () => {
+              if (currentSolved) return;
+
+              if (opt.correct) {
+                currentSolved = true;
+                container.querySelectorAll('.option-btn').forEach((b) => (b.disabled = true));
+                btn.classList.remove('wrong');
+                btn.classList.add('correct');
+
+                const keyBadge = btn.querySelector('.opt-key');
+                if (keyBadge) keyBadge.textContent = '✓';
+
+                qFeedback.textContent = q.feedback;
+                qFeedback.className = 'feedback-box visible success';
+                btnNext.classList.remove('hidden');
+              } else {
+                btn.classList.add('wrong');
+                const keyBadge = btn.querySelector('.opt-key');
+                if (keyBadge) keyBadge.textContent = '×';
+
+                qFeedback.textContent = opt.hint;
+                qFeedback.className = 'feedback-box visible retry';
+                shakePanel();
+              }
+            });
+
+            container.appendChild(btn);
+          });
+
+          qOptionsSlot.appendChild(container);
+        };
+
+        if (animateSlide) {
+          questionStage.classList.remove('question-slide-in');
+          questionStage.classList.add('question-slide-out');
+          setTimeout(() => {
+            applyContent();
+            questionStage.classList.remove('question-slide-out');
+            questionStage.classList.add('question-slide-in');
+          }, 260);
+        } else {
+          applyContent();
+        }
+      }
+
+      /* Enter the night -> Question 01 */
+      document.getElementById('btnEnterNight').addEventListener('click', () => {
+        showScreen('quiz');
+        renderQuestion(0, false);
+      });
+
+      /* Next question -> Programming Challenge */
+      btnNext.addEventListener('click', () => {
+        if (currentIdx < questions.length - 1) {
+          currentIdx++;
+          renderQuestion(currentIdx, true);
+        } else {
+          mainPanel.classList.remove('noir-drama', 'dev-mode');
+          updateProgress(92);
+          hudStatus.textContent = 'FINAL CHECK';
+          showScreen('challenge');
+        }
+      });
+
+      /* ======================================================================
+         4. PROGRAMMING CHALLENGE LOGIC
+         ====================================================================== */
+      const challengeBtns = document.querySelectorAll('#challengeOptions .option-btn');
+      const challengeFeedback = document.getElementById('challengeFeedback');
+      const termStdout = document.getElementById('termStdout');
+      let challengeSolved = false;
+
+      challengeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (challengeSolved) return;
+          const ans = btn.getAttribute('data-ans');
+
+          if (ans === 'sorry3') {
+            challengeSolved = true;
+            challengeBtns.forEach((b) => (b.disabled = true));
+            btn.classList.remove('wrong');
+            btn.classList.add('correct');
+            btn.querySelector('.opt-key').textContent = '✓';
+
+            termStdout.classList.add('visible');
+            challengeFeedback.textContent = 'Correct. No bugs detected this time.';
+            challengeFeedback.className = 'feedback-box visible success';
+
+            updateProgress(100);
+            hudStatus.textContent = 'VERIFIED';
+
+            setTimeout(() => {
+              document.body.classList.add('apology-mode');
+              hudLocation.textContent = 'NYC // 01:00 AM // TRANSMISSION';
+              hudStatus.textContent = 'DELIVERED';
+              showScreen('apology');
+            }, 1650);
+          } else {
+            btn.classList.add('wrong');
+            btn.querySelector('.opt-key').textContent = '×';
+            challengeFeedback.textContent =
+              ans === 'hello'
+                ? 'Look inside print("Sorry ❤️")—no Hello World here. Try again.'
+                : 'No 404s tonight. Check how many times range(3) runs.';
+            challengeFeedback.className = 'feedback-box visible retry';
+            shakePanel();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
